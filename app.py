@@ -1,4 +1,4 @@
-from flask import Flask, request
+from flask import Flask, request, render_template
 from flask_mysqldb import MySQL
 from dotenv import load_dotenv
 import os
@@ -15,9 +15,11 @@ app.config["MYSQL_CURSORCLASS"] = "DictCursor"
 
 mysql = MySQL(app)
 
+SERVER_NAME = os.getenv("SERVER_NAME", "API Server")
+
 @app.route("/")
 def home():
-    return "<h1>API Server is Running</h1>"
+    return f"<h1>API Server is Running from {SERVER_NAME}</h1>"
 
 @app.route("/health")
 def health():
@@ -42,22 +44,11 @@ def messages():
     messages = cur.fetchall()
     cur.close()
 
-    html = """
-    <h1>API Messages</h1>
-    <form method="POST">
-        <input name="name" placeholder="Name" required>
-        <br><br>
-        <textarea name="message" placeholder="Message" required></textarea>
-        <br><br>
-        <button type="submit">Save</button>
-    </form>
-    <hr>
-    """
-
-    for msg in messages:
-        html += f"<p><b>{msg['name']}</b>: {msg['message']} <small>{msg['created_at']}</small></p>"
-
-    return html
+    return render_template(
+        "index.html",
+        messages=messages,
+        server_name=SERVER_NAME
+    )
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000)
